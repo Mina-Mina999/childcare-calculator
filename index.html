@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>育儿补贴计算器</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5B5FFF',
+                        secondary: '#36D399',
+                        accent: '#FF9F43',
+                        neutral: '#F8FAFC',
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .input-focus {
+                @apply focus:ring-2 focus:ring-primary/30 focus:border-primary focus:outline-none;
+            }
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-50 min-h-screen p-4 font-inter text-gray-800">
+    <!-- 页面容器 -->
+    <div class="max-w-2xl mx-auto">
+        <!-- 标题区域 -->
+        <header class="text-center mb-8 mt-4">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary/20 mb-3">
+                <i class="fa fa-child text-2xl text-primary"></i>
+            </div>
+            <h1 class="text-[clamp(1.5rem,4vw,2rem)] font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-indigo-600 mb-2">育儿补贴计算器</h1>
+            <p class="text-gray-600 text-sm max-w-xs mx-auto">根据出生年月精准计算2025-2027年补贴金额</p>
+        </header>
+        
+        <!-- 主内容卡片 -->
+        <div class="bg-white rounded-2xl p-6 mb-6 shadow-md border border-gray-100 card-hover">
+            <!-- 输入区域 -->
+            <div class="mb-6 pb-5 border-b border-gray-100">
+                <h2 class="text-base font-semibold text-gray-800 mb-4 flex items-center">
+                    <span class="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center mr-2">
+                        <i class="fa fa-calendar text-xs text-primary"></i>
+                    </span>
+                    孩子出生信息
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- 出生年份选择 -->
+                    <div>
+                        <label for="birthYear" class="block text-xs text-gray-500 mb-1.5">出生年份</label>
+                        <div class="relative">
+                            <select id="birthYear" class="w-full pl-3 pr-8 py-2.5 border border-gray-200 rounded-lg input-focus text-sm appearance-none bg-white">
+                                <option value="2022">2022年</option>
+                                <option value="2023">2023年</option>
+                                <option value="2024">2024年</option>
+                                <option value="2025">2025年</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-400">
+                                <i class="fa fa-chevron-down text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 出生月份选择 -->
+                    <div>
+                        <label for="birthMonth" class="block text-xs text-gray-500 mb-1.5">出生月份</label>
+                        <div class="relative">
+                            <select id="birthMonth" class="w-full pl-3 pr-8 py-2.5 border border-gray-200 rounded-lg input-focus text-sm appearance-none bg-white">
+                                <option value="1">1月</option>
+                                <option value="2">2月</option>
+                                <option value="3">3月</option>
+                                <option value="4">4月</option>
+                                <option value="5">5月</option>
+                                <option value="6">6月</option>
+                                <option value="7">7月</option>
+                                <option value="8">8月</option>
+                                <option value="9">9月</option>
+                                <option value="10">10月</option>
+                                <option value="11">11月</option>
+                                <option value="12">12月</option>
+                            </select>
+                            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-400">
+                                <i class="fa fa-chevron-down text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 计算按钮 -->
+            <div class="mb-6">
+                <button id="calculateBtn" class="w-full bg-gradient-to-r from-primary to-indigo-600 hover:from-primary/90 hover:to-indigo-700 text-white font-medium py-2.5 px-4 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center">
+                    <i class="fa fa-calculator mr-2"></i>
+                    计算补贴金额
+                </button>
+            </div>
+            
+            <!-- 结果显示区域 -->
+            <div id="resultArea">
+                <h2 class="text-base font-semibold text-gray-800 mb-4 flex items-center">
+                    <span class="w-6 h-6 rounded-full bg-secondary/10 flex items-center justify-center mr-2">
+                        <i class="fa fa-money text-xs text-secondary"></i>
+                    </span>
+                    补贴计算结果
+                </h2>
+                
+                <div class="space-y-3 mb-5">
+                    <!-- 2025年补贴 -->
+                    <div class="p-3.5 bg-neutral rounded-xl flex justify-between items-center border border-gray-100">
+                        <div>
+                            <div class="flex items-center">
+                                <span class="text-sm font-medium">2025年</span>
+                                <span class="ml-2 w-4 h-4 rounded-full bg-primary/10 flex items-center justify-center">
+                                    <i class="fa fa-tag text-[10px] text-primary"></i>
+                                </span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-0.5" id="details2025"></p>
+                        </div>
+                        <span class="font-bold text-primary text-lg" id="subsidy2025">¥0</span>
+                    </div>
+                    
+                    <!-- 2026年补贴 -->
+                    <div class="p-3.5 bg-neutral rounded-xl flex justify-between items-center border border-gray-100">
+                        <div>
+                            <div class="flex items-center">
+                                <span class="text-sm font-medium">2026年</span>
+                                <span class="ml-2 w-4 h-4 rounded-full bg-primary/10 flex items-center justify-center">
+                                    <i class="fa fa-tag text-[10px] text-primary"></i>
+                                </span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-0.5" id="details2026"></p>
+                        </div>
+                        <span class="font-bold text-primary text-lg" id="subsidy2026">¥0</span>
+                    </div>
+                    
+                    <!-- 2027年补贴 -->
+                    <div class="p-3.5 bg-neutral rounded-xl flex justify-between items-center border border-gray-100">
+                        <div>
+                            <div class="flex items-center">
+                                <span class="text-sm font-medium">2027年</span>
+                                <span class="ml-2 w-4 h-4 rounded-full bg-primary/10 flex items-center justify-center">
+                                    <i class="fa fa-tag text-[10px] text-primary"></i>
+                                </span>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-0.5" id="details2027"></p>
+                        </div>
+                        <span class="font-bold text-primary text-lg" id="subsidy2027">¥0</span>
+                    </div>
+                </div>
+                
+                <!-- 总金额 -->
+                <div class="p-4 bg-gradient-to-r from-secondary/5 to-secondary/10 rounded-xl border border-secondary/20 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-secondary/5 rounded-full -mr-12 -mt-12"></div>
+                    <div class="relative flex justify-between items-center">
+                        <span class="text-sm font-bold text-gray-800 flex items-center">
+                            <i class="fa fa-calculator text-secondary mr-1.5"></i>
+                            总计补贴金额
+                        </span>
+                        <span class="font-bold text-secondary text-xl" id="totalSubsidy">¥0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 说明信息 -->
+        <div class="bg-white rounded-2xl p-4 mb-6 shadow-sm border border-gray-100 card-hover">
+            <button id="infoToggle" class="flex items-center text-gray-800 hover:text-primary w-full justify-between py-1">
+                <span class="font-medium flex items-center">
+                    <i class="fa fa-info-circle mr-2 text-primary/70"></i>
+                    补贴规则说明
+                </span>
+                <i class="fa fa-chevron-down text-xs transition-transform duration-300 ease-in-out" id="infoIcon"></i>
+            </button>
+            
+            <div id="infoContent" class="hidden mt-3 pt-3 border-t border-gray-100 text-gray-600 text-xs space-y-2.5">
+                <div class="flex">
+                    <span class="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center mr-2 mt-0.5 flex-shrink-0">1</span>
+                    <p>2022年出生：2025年可领取月份=出生月份，之后无补贴（如1月出生领1个月，2月出生领2个月）</p>
+                </div>
+                <div class="flex">
+                    <span class="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center mr-2 mt-0.5 flex-shrink-0">2</span>
+                    <p>2023年出生：2025年可领12个月，2026年可领取月份=出生月份（如1月出生2026年领1个月）</p>
+                </div>
+                <div class="flex">
+                    <span class="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center mr-2 mt-0.5 flex-shrink-0">3</span>
+                    <p>2024年1-11月出生：2025-2026年各领12个月，2027年可领取月份=出生月份</p>
+                </div>
+                <div class="flex">
+                    <span class="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center mr-2 mt-0.5 flex-shrink-0">4</span>
+                    <p>2024年12月及2025年出生：2025-2027年每年可领3600元</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 页脚 -->
+        <footer class="mt-2 text-center text-gray-500 text-xs pb-6">
+            <p>© 2025 育儿补贴计算器 | 数据仅供参考</p>
+        </footer>
+    </div>
+    
+    <script>
+        // 获取DOM元素
+        const birthYearSelect = document.getElementById('birthYear');
+        const birthMonthSelect = document.getElementById('birthMonth');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const resultArea = document.getElementById('resultArea');
+        const infoToggle = document.getElementById('infoToggle');
+        const infoContent = document.getElementById('infoContent');
+        const infoIcon = document.getElementById('infoIcon');
+        
+        // 结果显示元素
+        const details2025El = document.getElementById('details2025');
+        const subsidy2025El = document.getElementById('subsidy2025');
+        const details2026El = document.getElementById('details2026');
+        const subsidy2026El = document.getElementById('subsidy2026');
+        const details2027El = document.getElementById('details2027');
+        const subsidy2027El = document.getElementById('subsidy2027');
+        const totalSubsidyEl = document.getElementById('totalSubsidy');
+        
+        // 切换说明信息显示/隐藏
+        infoToggle.addEventListener('click', () => {
+            infoContent.classList.toggle('hidden');
+            infoIcon.classList.toggle('rotate-180');
+        });
+        
+        // 计算补贴的函数
+        function calculateSubsidy() {
+            // 获取用户输入
+            const birthYear = parseInt(birthYearSelect.value);
+            const birthMonth = parseInt(birthMonthSelect.value);
+            
+            // 检查是否为2022年1月1日以后出生
+            const isEligible = !(birthYear < 2022 || (birthYear === 2022 && birthMonth < 1));
+            
+            // 判断是否为2024年12月及以后出生
+            const isBornOnOrAfter2024Dec = 
+                (birthYear === 2024 && birthMonth === 12) || 
+                birthYear > 2024;
+            
+            // 计算各年份的补贴
+            let details2025, subsidy2025;
+            let details2026, subsidy2026;
+            let details2027, subsidy2027;
+            
+            if (!isEligible) {
+                // 不符合补贴条件
+                details2025 = details2026 = details2027 = "不符合补贴条件（2022年1月前出生）";
+                subsidy2025 = subsidy2026 = subsidy2027 = 0;
+            } else if (isBornOnOrAfter2024Dec) {
+                // 2024年12月及2025年出生的小孩
+                details2025 = details2026 = details2027 = "12个月 × 300元/月（全年）";
+                subsidy2025 = subsidy2026 = subsidy2027 = 3600;
+            } else {
+                // 根据不同出生年份计算补贴
+                if (birthYear === 2022) {
+                    subsidy2025 = birthMonth * 300;
+                    details2025 = `${birthMonth}个月 × 300元/月（1月至${birthMonth}月）`;
+                    subsidy2026 = 0;
+                    details2026 = "孩子已超过3周岁，无补贴";
+                    subsidy2027 = 0;
+                    details2027 = "孩子已超过3周岁，无补贴";
+                } else if (birthYear === 2023) {
+                    subsidy2025 = 12 * 300;
+                    details2025 = "12个月 × 300元/月（全年）";
+                    subsidy2026 = birthMonth * 300;
+                    details2026 = `${birthMonth}个月 × 300元/月（1月至${birthMonth}月）`;
+                    subsidy2027 = 0;
+                    details2027 = "孩子已超过3周岁，无补贴";
+                } else if (birthYear === 2024 && birthMonth <= 11) {
+                    subsidy2025 = 12 * 300;
+                    details2025 = "12个月 × 300元/月（全年）";
+                    subsidy2026 = 12 * 300;
+                    details2026 = "12个月 × 300元/月（全年）";
+                    subsidy2027 = birthMonth * 300;
+                    details2027 = `${birthMonth}个月 × 300元/月（1月至${birthMonth}月）`;
+                }
+            }
+            
+            // 计算总补贴
+            const totalSubsidy = subsidy2025 + subsidy2026 + subsidy2027;
+            
+            // 更新UI显示结果，添加数值动画
+            updateResultUI(
+                details2025, subsidy2025,
+                details2026, subsidy2026,
+                details2027, subsidy2027,
+                totalSubsidy
+            );
+        }
+        
+        // 更新结果UI，添加数值动画
+        function updateResultUI(details2025, subsidy2025, details2026, subsidy2026, details2027, subsidy2027, total) {
+            // 更新详情文本
+            details2025El.textContent = details2025;
+            details2026El.textContent = details2026;
+            details2027El.textContent = details2027;
+            
+            // 数字动画效果
+            animateValue(subsidy2025El, 0, subsidy2025, 800);
+            animateValue(subsidy2026El, 0, subsidy2026, 800);
+            animateValue(subsidy2027El, 0, subsidy2027, 800);
+            animateValue(totalSubsidyEl, 0, total, 1000);
+        }
+        
+        // 数值变化动画
+        function animateValue(element, start, end, duration) {
+            let startTimestamp = null;
+            const formatCurrency = (amount) => `¥${amount.toLocaleString()}`;
+            const step = (timestamp) => {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+                // 使用缓动函数使动画更自然
+                const easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+                const value = Math.floor(easeProgress * (end - start) + start);
+                element.textContent = formatCurrency(value);
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+            window.requestAnimationFrame(step);
+        }
+        
+        // 绑定事件
+        calculateBtn.addEventListener('click', calculateSubsidy);
+        birthYearSelect.addEventListener('change', calculateSubsidy);
+        birthMonthSelect.addEventListener('change', calculateSubsidy);
+        document.addEventListener('keypress', (e) => e.key === 'Enter' && calculateSubsidy());
+        
+        // 初始计算
+        window.addEventListener('load', calculateSubsidy);
+    </script>
+</body>
+</html>
